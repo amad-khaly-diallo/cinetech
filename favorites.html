@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mes favoris — Cinetech</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main class="container page-content">
+      <h1 class="page-title">Mes favoris</h1>
+
+      <p id="favorites-empty" class="empty-msg" style="display:none">
+        Vous n'avez pas encore de favoris. Explorez les
+        <a href="movies.html">films</a> et <a href="series.html">séries</a> pour en ajouter !
+      </p>
+
+      <div id="favorites-grid"></div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Cinetech — Propulsé par <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></p>
+    </footer>
+
+    <script type="module" src="/src/pages/favorites.ts"></script>
+  </body>
+</html>

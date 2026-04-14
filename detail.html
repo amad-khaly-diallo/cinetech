@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Détail — Cinetech</title>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <header id="site-header"></header>
+
+    <main>
+      <div id="detail-backdrop" class="detail-backdrop"></div>
+
+      <div class="container">
+        <div id="detail-content" class="detail-wrapper">
+          <p class="loading">Chargement…</p>
+        </div>
+
+        <section class="section" id="similar-section">
+          <h2 class="section-title">
+            <span class="section-title__bar"></span>
+            Similaires
+          </h2>
+          <div id="similar-grid" class="media-grid"></div>
+        </section>
+
+        <div id="comments-container"></div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Cinetech — Propulsé par <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></p>
+    </footer>
+
+    <script type="module" src="/src/pages/detail.ts"></script>
+  </body>
+</html>
