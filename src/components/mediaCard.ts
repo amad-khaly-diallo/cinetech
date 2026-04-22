@@ -1,8 +1,12 @@
+// This component creates the visual cards used to display movies and series.
+// There are three types of cards: movie cards, series cards, and favorite cards.
+
 import type { Movie, Serie, FavoriteItem, MediaType } from "../types/tmdb";
 import { getPosterUrl } from "../services/api";
 import { isFavorite, toggleFavorite } from "../utils/storage";
 import { buildDetailUrl } from "../utils/router";
 
+// Formats a date string (e.g. "2023-07-21") into a short readable format (e.g. "juil. 2023").
 function formatDate(date: string): string {
   if (!date) return "N/A";
   return new Date(date).toLocaleDateString("fr-FR", {
@@ -11,6 +15,8 @@ function formatDate(date: string): string {
   });
 }
 
+// Creates a FavoriteItem object from individual fields.
+// This is a small helper used before calling toggleFavorite().
 function buildFavoriteItem(
   id: number,
   type: MediaType,
@@ -22,6 +28,9 @@ function buildFavoriteItem(
   return { id, type, title, poster_path, vote_average, release_date };
 }
 
+// Creates and returns a card element for a movie.
+// The card shows the poster, rating, title, and a favorite button.
+// Clicking the heart button adds or removes the movie from favorites.
 export function createMovieCard(movie: Movie): HTMLElement {
   const card = document.createElement("article");
   card.className = "media-card";
@@ -70,6 +79,8 @@ export function createMovieCard(movie: Movie): HTMLElement {
   return card;
 }
 
+// Creates and returns a card element for a TV series.
+// Works the same way as createMovieCard, but uses series data.
 export function createSerieCard(serie: Serie): HTMLElement {
   const card = document.createElement("article");
   card.className = "media-card";
@@ -118,6 +129,9 @@ export function createSerieCard(serie: Serie): HTMLElement {
   return card;
 }
 
+// Creates and returns a card for the favorites page.
+// Clicking the heart button removes the item from favorites and calls onRemove()
+// so the page can update (e.g. show the empty state if the list is now empty).
 export function createFavoriteCard(item: FavoriteItem, onRemove: () => void): HTMLElement {
   const card = document.createElement("article");
   card.className = "media-card";

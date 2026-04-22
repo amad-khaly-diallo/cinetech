@@ -1,9 +1,14 @@
+// This is the entry point for the homepage (index.html).
+// It loads the top-rated movies and series, then renders the hero section and the two grids.
+
 import { initHeader } from "../components/header";
 import { createMovieCard, createSerieCard } from "../components/mediaCard";
 import { getTopRatedMovies, getTopRatedSeries, getBackdropUrl } from "../services/api";
 import type { Movie, Serie } from "../types/tmdb";
 import { buildDetailUrl } from "../utils/router";
 
+// Renders the large hero section at the top of the page.
+// It picks a random movie from the first 5 results and shows its backdrop image.
 async function renderHero(movies: Movie[]): Promise<void> {
   const hero = document.getElementById("hero");
   if (!hero || movies.length === 0) return;
@@ -22,6 +27,8 @@ async function renderHero(movies: Movie[]): Promise<void> {
   `;
 }
 
+// Fills a grid container with up to 10 movie or series cards.
+// Uses a generic type so it works for both movies and series.
 function renderSection<T extends Movie | Serie>(
   containerId: string,
   items: T[],
@@ -36,6 +43,8 @@ function renderSection<T extends Movie | Serie>(
   });
 }
 
+// Main function: starts the header, fetches data in parallel, and renders the page.
+// Both the movies and series requests are sent at the same time to load faster.
 async function init(): Promise<void> {
   initHeader();
 

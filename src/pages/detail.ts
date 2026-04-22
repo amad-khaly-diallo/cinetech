@@ -1,3 +1,8 @@
+// This is the entry point for the detail page (detail.html).
+// It reads the "id" and "type" parameters from the URL, then fetches and renders
+// the full information for one movie or one TV series.
+// Example URL: detail.html?id=550&type=movie
+
 import { initHeader } from "../components/header";
 import { createMovieCard, createSerieCard } from "../components/mediaCard";
 import { renderComments } from "../components/comments";
@@ -23,6 +28,7 @@ import type {
 import { isFavorite, toggleFavorite } from "../utils/storage";
 import { getMediaIdFromUrl, getMediaTypeFromUrl } from "../utils/router";
 
+// Converts a runtime in minutes to a readable string like "2h 15min".
 function formatRuntime(minutes: number | null): string {
   if (!minutes) return "N/A";
   const h = Math.floor(minutes / 60);
@@ -30,6 +36,8 @@ function formatRuntime(minutes: number | null): string {
   return h > 0 ? `${h}h ${m}min` : `${m}min`;
 }
 
+// Renders the full detail layout for a movie.
+// Shows the poster, title, rating, genres, director, synopsis, cast, and comments.
 function renderMovieDetail(
   movie: MovieDetail,
   credits: Credits,
@@ -38,12 +46,15 @@ function renderMovieDetail(
   const detail = document.getElementById("detail-content");
   if (!detail) return;
 
+  // Find the director from the crew list.
   const director = credits.crew.find((c) => c.job === "Director");
+  // Show only the top 8 actors.
   const cast = credits.cast.slice(0, 8);
   const favorited = isFavorite(movie.id, "movie");
 
   document.title = `${movie.title} — Cinetech`;
 
+  // Set the full-width backdrop image behind the content.
   const backdrop = document.getElementById("detail-backdrop") as HTMLElement | null;
   if (backdrop) {
     backdrop.style.backgroundImage = `url('${getBackdropUrl(movie.backdrop_path)}')`;
@@ -105,6 +116,7 @@ function renderMovieDetail(
     </div>
   `;
 
+  // Attach the favorite toggle button.
   const favBtn = document.getElementById("fav-btn") as HTMLButtonElement | null;
   if (favBtn) {
     favBtn.addEventListener("click", () => {
@@ -122,13 +134,16 @@ function renderMovieDetail(
     });
   }
 
-  // Comments
+  // Render the comments section below the movie info.
   const commentsContainer = document.getElementById("comments-container");
   if (commentsContainer) {
     renderComments(commentsContainer, movie.id, "movie", reviews);
   }
 }
 
+// Renders the full detail layout for a TV series.
+// Works the same way as renderMovieDetail, but uses series-specific fields
+// (number of seasons instead of runtime, creator instead of director, etc.).
 function renderSerieDetail(
   serie: SerieDetail,
   credits: Credits,
@@ -137,6 +152,7 @@ function renderSerieDetail(
   const detail = document.getElementById("detail-content");
   if (!detail) return;
 
+  // Use the first creator if there is one.
   const creator = serie.created_by[0];
   const cast = credits.cast.slice(0, 8);
   const favorited = isFavorite(serie.id, "tv");
@@ -221,23 +237,26 @@ function renderSerieDetail(
     });
   }
 
-  // Comments
   const commentsContainer = document.getElementById("comments-container");
   if (commentsContainer) {
     renderComments(commentsContainer, serie.id, "tv", reviews);
   }
 }
 
+// Fills the "similar movies" grid with up to 6 movie cards.
 function renderSimilarMovies(container: HTMLElement, movies: import("../types/tmdb").Movie[]): void {
   container.innerHTML = "";
   movies.slice(0, 6).forEach((m) => container.appendChild(createMovieCard(m)));
 }
 
+// Fills the "similar series" grid with up to 6 series cards.
 function renderSimilarSeries(container: HTMLElement, series: import("../types/tmdb").Serie[]): void {
   container.innerHTML = "";
   series.slice(0, 6).forEach((s) => container.appendChild(createSerieCard(s)));
 }
 
+// Main function: reads the URL, fetches all data in parallel, and renders the page.
+// All four requests (details, credits, reviews, similar) are sent at the same time.
 async function init(): Promise<void> {
   initHeader();
 

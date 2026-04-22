@@ -1,9 +1,14 @@
+// This component renders page number buttons for navigating large lists.
+// It shows up to 5 page numbers at a time, with "..." when there are gaps.
+
 export interface PaginationOptions {
   currentPage: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number) => void; // Called with the new page number when the user clicks
 }
 
+// Builds the pagination buttons inside the given container element.
+// If there is only one page (or none), the container is cleared and nothing is shown.
 export function renderPagination(container: HTMLElement, options: PaginationOptions): void {
   const { currentPage, totalPages, onPageChange } = options;
 
@@ -12,10 +17,15 @@ export function renderPagination(container: HTMLElement, options: PaginationOpti
     return;
   }
 
+  // Decide which page numbers to show.
+  // Always show page 1 and the last page.
+  // Show up to 5 pages around the current page.
+  // Use "..." to replace hidden page numbers.
   const maxVisible = 5;
   const pages: (number | "...")[] = [];
 
   if (totalPages <= maxVisible + 2) {
+    // Not many pages, so show all of them.
     for (let i = 1; i <= totalPages; i++) pages.push(i);
   } else {
     pages.push(1);
@@ -64,6 +74,7 @@ export function renderPagination(container: HTMLElement, options: PaginationOpti
     if (currentPage < totalPages) onPageChange(currentPage + 1);
   });
 
+  // Attach a click listener to each numbered page button.
   container.querySelectorAll<HTMLButtonElement>(".pagination__btn[data-page]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const page = parseInt(btn.dataset.page ?? "1", 10);

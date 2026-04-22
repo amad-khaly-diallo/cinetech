@@ -1,6 +1,12 @@
+// This component renders the comments section on the detail page.
+// It shows two types of comments:
+// 1. TMDB reviews (read-only, from the API)
+// 2. Local comments (written by the user, stored in localStorage)
+
 import type { Review, LocalComment, MediaType } from "../types/tmdb";
 import { getCommentsForMedia, addComment, deleteComment } from "../utils/storage";
 
+// Formats a date string (ISO format) into a long readable format (e.g. "21 juillet 2023").
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", {
     year: "numeric",
@@ -9,12 +15,17 @@ function formatDate(iso: string): string {
   });
 }
 
+// Converts special HTML characters to safe text to prevent XSS attacks.
+// For example, "<script>" becomes "&lt;script&gt;".
 function escapeHtml(text: string): string {
   const div = document.createElement("div");
   div.appendChild(document.createTextNode(text));
   return div.innerHTML;
 }
 
+// Creates a single local comment element, including its replies and action buttons.
+// The container is needed so that after adding or deleting a comment,
+// the whole section can be refreshed.
 function renderLocalComment(
   comment: LocalComment,
   replies: LocalComment[],
@@ -58,6 +69,7 @@ function renderLocalComment(
     </div>
   `;
 
+  // Show or hide the reply form when the "Répondre" button is clicked.
   el.querySelector<HTMLButtonElement>(".btn-reply")?.addEventListener("click", () => {
     const replyForm = el.querySelector<HTMLElement>(`#reply-form-${comment.id}`);
     if (!replyForm) return;
@@ -78,12 +90,14 @@ function renderLocalComment(
     }
   });
 
+  // Delete the top-level comment (and its replies) when the delete button is clicked.
   el.querySelector<HTMLButtonElement>(".btn-delete")?.addEventListener("click", (e) => {
     const id = (e.currentTarget as HTMLButtonElement).dataset.id ?? "";
     deleteComment(id);
     reloadComments(container, mediaId, mediaType, []);
   });
 
+  // Attach delete buttons to each reply inside the comment.
   el.querySelectorAll<HTMLButtonElement>(".comment-replies .btn-delete").forEach((btn) => {
     btn.addEventListener("click", () => {
       deleteComment(btn.dataset.id ?? "");
@@ -94,6 +108,8 @@ function renderLocalComment(
   return el;
 }
 
+// Returns the HTML string for a comment or reply form.
+// isReply changes the placeholder text and button label.
 function buildCommentForm(isReply = false): string {
   return `
     <form class="comment-form">
@@ -120,6 +136,8 @@ function buildCommentForm(isReply = false): string {
   `;
 }
 
+// Clears and re-renders the whole comments section.
+// Called after any change (new comment, new reply, or deletion).
 function reloadComments(
   container: HTMLElement,
   mediaId: number,
@@ -129,6 +147,9 @@ function reloadComments(
   renderComments(container, mediaId, mediaType, tmdbReviews);
 }
 
+// Main function: renders the complete comments section in the given container.
+// It shows a form to write a new comment, then the list of TMDB reviews,
+// then the list of local user comments.
 export function renderComments(
   container: HTMLElement,
   mediaId: number,
@@ -136,6 +157,7 @@ export function renderComments(
   tmdbReviews: Review[]
 ): void {
   const localComments = getCommentsForMedia(mediaId, mediaType);
+  // Separate top-level comments from replies.
   const rootComments = localComments.filter((c) => c.parentId === null);
   const replies = localComments.filter((c) => c.parentId !== null);
 
@@ -152,6 +174,7 @@ export function renderComments(
     </section>
   `;
 
+  // Submit listener for the main new-comment form.
   const form = container.querySelector<HTMLFormElement>(".comment-form");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -165,7 +188,7 @@ export function renderComments(
 
   const list = container.querySelector<HTMLElement>("#comments-list")!;
 
-  // Render TMDB reviews (read-only)
+  // Render TMDB reviews (read-only, no delete button).
   if (tmdbReviews.length > 0) {
     const tmdbSection = document.createElement("div");
     tmdbSection.className = "comments-tmdb";
@@ -173,6 +196,7 @@ export function renderComments(
     tmdbReviews.forEach((review) => {
       const item = document.createElement("div");
       item.className = "comment-item";
+      // Truncate long reviews to 500 characters.
       item.innerHTML = `
         <div class="comment-header">
           <span class="comment-author">${escapeHtml(review.author)}</span>
@@ -186,7 +210,7 @@ export function renderComments(
     list.appendChild(tmdbSection);
   }
 
-  // Render local comments
+  // Render local comments with their replies.
   if (rootComments.length > 0) {
     const localSection = document.createElement("div");
     localSection.className = "comments-local";
@@ -198,6 +222,7 @@ export function renderComments(
     });
     list.appendChild(localSection);
   } else if (tmdbReviews.length === 0) {
+    // Show a message only if there are no reviews and no local comments.
     list.innerHTML = `<p class="comments-empty">Aucun commentaire pour le moment. Soyez le premier !</p>`;
   }
 }

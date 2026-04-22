@@ -1,3 +1,9 @@
+// This is the entry point for the series page (series.html).
+// It works the same way as movies.ts, but for TV series.
+// The page URL controls which mode is active:
+//   - series.html?page=2       → top-rated mode, page 2
+//   - series.html?search=breaking bad → search mode
+
 import { initHeader } from "../components/header";
 import { createSerieCard } from "../components/mediaCard";
 import { renderPagination } from "../components/pagination";
@@ -17,6 +23,7 @@ async function init(): Promise<void> {
 
   if (!grid) return;
 
+  // Update the page title to show the search query if there is one.
   if (titleEl) {
     titleEl.textContent = searchQuery
       ? `Résultats pour "${searchQuery}"`
@@ -29,8 +36,10 @@ async function init(): Promise<void> {
     let totalPages: number;
 
     if (searchQuery) {
+      // Search mode: use the multi-search endpoint and keep only TV results.
       const data = await searchMulti(searchQuery, page);
       const series = data.results.filter((r) => r.media_type === "tv");
+      // TMDB limits pagination to 500 pages maximum.
       totalPages = Math.min(data.total_pages, 500);
 
       grid.innerHTML = "";
@@ -39,6 +48,8 @@ async function init(): Promise<void> {
         return;
       }
 
+      // The search endpoint returns SearchResult objects, not Serie objects.
+      // We convert them here so createSerieCard() can accept them.
       series.forEach((r) => {
         const serie = {
           id: r.id,
@@ -58,6 +69,7 @@ async function init(): Promise<void> {
         grid.appendChild(createSerieCard(serie));
       });
     } else {
+      // Top-rated mode: fetch the standard top-rated list.
       const data = await getTopRatedSeries(page);
       totalPages = Math.min(data.total_pages, 500);
 
@@ -67,6 +79,7 @@ async function init(): Promise<void> {
       });
     }
 
+    // Render the same pagination options at the top and bottom of the grid.
     const paginationOptions = {
       currentPage: page,
       totalPages,

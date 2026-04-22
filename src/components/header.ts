@@ -1,7 +1,12 @@
+// This component builds the site header and injects it into the page.
+// The header includes the navigation links, the search bar, and the mobile menu.
+
 import { searchMulti, getPosterUrl } from "../services/api";
 import type { SearchResult } from "../types/tmdb";
 import { buildDetailUrl } from "../utils/router";
 
+// Wraps a function so it only runs after the user stops typing for `delay` milliseconds.
+// This avoids sending too many API requests while the user is still typing.
 function debounce<T extends (...args: Parameters<T>) => void>(
   fn: T,
   delay: number
@@ -13,10 +18,13 @@ function debounce<T extends (...args: Parameters<T>) => void>(
   };
 }
 
+// Builds the full header HTML and adds it to the element with id="site-header".
+// It also starts the search and the burger menu after building the HTML.
 export function initHeader(): void {
   const headerEl = document.getElementById("site-header");
   if (!headerEl) return;
 
+  // Get the current page filename to highlight the correct nav link.
   const currentPath = window.location.pathname.split("/").pop() ?? "index.html";
 
   headerEl.innerHTML = `
@@ -65,6 +73,7 @@ export function initHeader(): void {
   initBurgerMenu();
 }
 
+// Toggles the mobile menu open/closed when the burger button is clicked.
 function initBurgerMenu(): void {
   const btn = document.getElementById("burger-btn");
   const menu = document.getElementById("mobile-menu");
@@ -76,12 +85,18 @@ function initBurgerMenu(): void {
   });
 }
 
+// Sets up the search input with live suggestions.
+// - Waits 350ms after the user stops typing before sending a request.
+// - Pressing Escape clears the suggestions.
+// - Pressing Enter goes to the movies search results page.
+// - Clicking outside the search box hides the suggestions.
 function initSearch(): void {
   const input = document.getElementById("search-input") as HTMLInputElement | null;
   const suggestions = document.getElementById("search-suggestions");
   if (!input || !suggestions) return;
 
   const handleSearch = debounce(async (query: string) => {
+    // Do not search if the user has typed fewer than 2 characters.
     if (query.trim().length < 2) {
       suggestions.innerHTML = "";
       suggestions.classList.remove("visible");
@@ -90,6 +105,7 @@ function initSearch(): void {
 
     try {
       const data = await searchMulti(query);
+      // Show only the first 8 results.
       renderSuggestions(data.results.slice(0, 8), suggestions);
     } catch {
       suggestions.innerHTML = "";
@@ -109,6 +125,7 @@ function initSearch(): void {
     }
   });
 
+  // Hide suggestions when the user clicks anywhere else on the page.
   document.addEventListener("click", (e: MouseEvent) => {
     if (!input.contains(e.target as Node) && !suggestions.contains(e.target as Node)) {
       suggestions.innerHTML = "";
@@ -117,6 +134,8 @@ function initSearch(): void {
   });
 }
 
+// Builds the list of suggestion items and shows them below the search input.
+// Only movies and series are shown (people results are filtered out).
 function renderSuggestions(results: SearchResult[], container: HTMLElement): void {
   if (results.length === 0) {
     container.innerHTML = `<li class="suggestion-empty">Aucun résultat</li>`;
