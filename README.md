@@ -1,6 +1,6 @@
 # Cinetech
 
-Cinetech is a web application where you can discover movies and TV series. You can search for titles, read their details, and save your favorites.
+Cinetech is a web application where you can discover movies and TV series. You can search for titles, read their details, and save your favorites [The Site URL](https://cinetech-flax.vercel.app/).
 
 The app uses data from [The Movie Database (TMDB)](https://www.themoviedb.org/) API.
 
